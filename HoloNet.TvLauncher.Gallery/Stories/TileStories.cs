@@ -38,12 +38,20 @@ public static class TileStories
 
     private static Story Row(string name, Func<IReadOnlyList<StoryCard>> cards) => new("Tiles", name, RowSize, () =>
     {
-        // Starts at the launcher's 96 px safe-area margin. No right margin: each tile's own 32 px
-        // gap follows it, and a row narrower than its tiles would clip the last one.
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(96, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        var template = (DataTemplate)Application.Current.FindResource("TileTemplate");
-        foreach (var card in cards())
-            row.Children.Add(new ContentPresenter { Content = card, ContentTemplate = template });
+        // Laid out like the launcher's tile list: the same template and container style, so the
+        // focused tile draws above its neighbours as it does there. Starts at the launcher's 96 px
+        // safe-area margin. No right margin: each tile's own 32 px gap follows it, and a row
+        // narrower than its tiles would clip the last one.
+        var row = new ItemsControl
+        {
+            ItemsSource = cards(),
+            ItemTemplate = (DataTemplate)Application.Current.FindResource("TileTemplate"),
+            ItemContainerStyle = (Style)Application.Current.FindResource("TileContainerStyle"),
+            ItemsPanel = (ItemsPanelTemplate)Application.Current.FindResource("HorizontalPanelTemplate"),
+            Margin = new Thickness(96, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Focusable = false
+        };
 
         return new Grid
         {

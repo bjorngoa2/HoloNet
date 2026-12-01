@@ -58,7 +58,8 @@
                                   VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                                   SizeChanged="OnGridViewportSizeChanged">
                         <ItemsControl x:Name="TilesItemsControl" Margin="40,30,8,0" Focusable="False"
-                                      ItemTemplate="{StaticResource TileTemplate}">
+                                      ItemTemplate="{StaticResource TileTemplate}"
+                                      ItemContainerStyle="{StaticResource TileContainerStyle}">
                             <ItemsControl.RenderTransform>
                                 <TranslateTransform x:Name="TilesOffset" />
                             </ItemsControl.RenderTransform>

@@ -158,6 +158,19 @@
         white ring and a lifted shadow, while the other tiles dim slightly. These cues read
         from across a room, where a thin border colour change does not.
     -->
+    <!--
+        The container each tile sits in. The focused tile draws above its neighbours: its focus
+        ring, shadow and move arrows reach past its edges, and a later tile would otherwise be
+        drawn over them.
+    -->
+    <Style x:Key="TileContainerStyle" TargetType="ContentPresenter">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="Panel.ZIndex" Value="1" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <DataTemplate x:Key="TileTemplate" DataType="{x:Type views:IPickerCard}">
         <Grid x:Name="Tile" Width="320" Height="180" Margin="0,0,32,32" Opacity="0.7" RenderTransformOrigin="0.5,0.5">
             <Grid.RenderTransform>
