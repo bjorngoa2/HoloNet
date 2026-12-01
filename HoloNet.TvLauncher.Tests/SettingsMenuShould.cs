@@ -39,6 +39,18 @@ public class SettingsMenuShould
         Assert.Equal("1 setting", settings.Subtitle);
     }
 
+    [Fact]
+    public void OfferTheWebTvPreview_WithEachServiceOpeningInTheWebView_WithoutCountingItAsASetting()
+    {
+        var settings = Menu(new FakeLauncherSettingsStore()).CreateFolder();
+
+        var preview = Assert.IsType<FolderCardViewModel>(Assert.Single(settings.GetChildren(), card => card.Title == "Web TV preview"));
+        var services = preview.GetChildren().Cast<ShortcutCardViewModel>().ToList();
+        Assert.Equal(["HBO Max", "Disney+", "Prime Video", "YouTube"], services.Select(s => s.Title));
+        Assert.All(services, s => Assert.True(s.Shortcut.WebView));
+        Assert.Equal("1 setting", settings.Subtitle);
+    }
+
     private static SettingsMenu Menu(FakeLauncherSettingsStore store, Action? previewScreensaver = null) =>
         new(new TvLauncherOptions(), store, previewScreensaver ?? (() => { }), currentVersion: "0.6.0");
 

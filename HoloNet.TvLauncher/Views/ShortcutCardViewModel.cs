@@ -15,7 +15,7 @@ public class ShortcutCardViewModel(ShortcutMapping shortcut) : PickerCardBase
 
     public override string Title => Shortcut.Title;
 
-    public override string Subtitle => Shortcut.Kiosk ? "App · Ad-free" : "App";
+    public override string Subtitle => Shortcut.WebView ? "Web preview" : Shortcut.Kiosk ? "App · Ad-free" : "App";
 
     public override string? Description => Shortcut.Description;
 
