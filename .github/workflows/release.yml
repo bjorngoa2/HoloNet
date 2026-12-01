@@ -184,7 +184,7 @@ jobs:
 
           # The legacy Squirrel index ("<sha1> <file> <size>" per line), kept with the BOM vpk writes.
           $legacyPath = Join-Path $dir "RELEASES"
-          Get-Content $legacyPath | Where-Object { $_.Contains(" $prefix") } | Set-Content $legacyPath -Encoding utf8BOM
+          @(Get-Content $legacyPath) | Where-Object { $_.Contains(" $prefix") } | Set-Content $legacyPath -Encoding utf8BOM
 
           if (-not ($feed.Assets | Where-Object { $_.Type -eq "Full" })) { throw "releases.win.json lost this version's full package." }
           Get-ChildItem $dir | Format-Table Name, Length
