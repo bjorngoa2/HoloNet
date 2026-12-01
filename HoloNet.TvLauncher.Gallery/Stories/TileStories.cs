@@ -18,7 +18,14 @@ public static class TileStories
             new StoryCard("Prime Video") { Glyph = TileIcons.Video, Accent = "#00A8E1", IsSelected = true },
             new StoryCard("Spotify Music") { Accent = "#1DB954" },
             new StoryCard("Ambient clock") { Glyph = TileIcons.Check, Accent = SettingsMenu.AccentColor },
-            new StoryCard("YouTube") { Glyph = TileIcons.Play, Accent = "#FF0033", IsMoving = true }
+            new StoryCard("YouTube") { Glyph = TileIcons.Play, Accent = "#FF0033" }
+        ]),
+        // Picked up to rearrange Home: only the focused tile can be, and it keeps its focus.
+        Row("Moving", () =>
+        [
+            new StoryCard("Games") { Glyph = TileIcons.Game },
+            new StoryCard("YouTube") { Glyph = TileIcons.Play, Accent = "#FF0033", IsSelected = true, IsMoving = true },
+            new StoryCard("Prime Video") { Glyph = TileIcons.Video, Accent = "#00A8E1" }
         ]),
         Row("Posters", () =>
         [
@@ -31,7 +38,9 @@ public static class TileStories
 
     private static Story Row(string name, Func<IReadOnlyList<StoryCard>> cards) => new("Tiles", name, RowSize, () =>
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(96, 0, 96, 0), VerticalAlignment = VerticalAlignment.Center };
+        // Starts at the launcher's 96 px safe-area margin. No right margin: each tile's own 32 px
+        // gap follows it, and a row narrower than its tiles would clip the last one.
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(96, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         var template = (DataTemplate)Application.Current.FindResource("TileTemplate");
         foreach (var card in cards())
             row.Children.Add(new ContentPresenter { Content = card, ContentTemplate = template });
