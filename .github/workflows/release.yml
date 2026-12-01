@@ -162,6 +162,33 @@ jobs:
             --packAuthors "bjorngoa2" `
             --packTitle "HoloNet TV Launcher"
 
+      # vpk download put the previous release's packages in the output folder so vpk pack could
+      # build a delta against them, and pack lists them in this release's indexes. They're already
+      # on their own release: uploading them again would add a copy of the previous full package
+      # to every release. And since the Velopack client merges every release's feed and fetches
+      # each package from the release that listed it, the indexes must list only what this
+      # release uploads.
+      - name: Keep only this version's packages
+        shell: pwsh
+        run: |
+          $dir = "${{ env.VELOPACK_OUTPUT_DIR }}"
+          $version = "${{ env.RELEASE_VERSION }}"
+          $prefix = "${{ env.VELOPACK_ID }}-$version-"
+
+          Get-ChildItem $dir -Filter *.nupkg | Where-Object { -not $_.Name.StartsWith($prefix) } | Remove-Item -Verbose
+
+          $feedPath = Join-Path $dir "releases.win.json"
+          $feed = Get-Content $feedPath -Raw | ConvertFrom-Json
+          $feed.Assets = @($feed.Assets | Where-Object { $_.Version -eq $version })
+          $feed | ConvertTo-Json -Depth 10 | Set-Content $feedPath -Encoding utf8NoBOM
+
+          # The legacy Squirrel index ("<sha1> <file> <size>" per line), kept with the BOM vpk writes.
+          $legacyPath = Join-Path $dir "RELEASES"
+          Get-Content $legacyPath | Where-Object { $_.Contains(" $prefix") } | Set-Content $legacyPath -Encoding utf8BOM
+
+          if (-not ($feed.Assets | Where-Object { $_.Type -eq "Full" })) { throw "releases.win.json lost this version's full package." }
+          Get-ChildItem $dir | Format-Table Name, Length
+
       - name: Upload artifact for release job
         uses: actions/upload-artifact@v7
         with:
