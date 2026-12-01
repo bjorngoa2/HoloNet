@@ -34,6 +34,7 @@ public partial class MainWindow : Window
     private readonly IPrimeAuthLauncher _primeAuthLauncher;
     private readonly IPrimePlayerLauncher _primePlayerLauncher;
     private readonly IKioskBrowserLauncher _kioskBrowserLauncher;
+    private readonly IWebTvLauncher _webTvLauncher;
     private readonly IMediaSessionService _mediaSessionService;
     private readonly TvLauncherOptions _options;
 
@@ -97,6 +98,7 @@ public partial class MainWindow : Window
         IPrimeAuthLauncher primeAuthLauncher,
         IPrimePlayerLauncher primePlayerLauncher,
         IKioskBrowserLauncher kioskBrowserLauncher,
+        IWebTvLauncher webTvLauncher,
         IMediaSessionService mediaSessionService,
         ILauncherSettingsStore settingsStore,
         IEnumerable<IScreensaverScene> screensaverScenes,
@@ -117,6 +119,7 @@ public partial class MainWindow : Window
         _primeAuthLauncher = primeAuthLauncher;
         _primePlayerLauncher = primePlayerLauncher;
         _kioskBrowserLauncher = kioskBrowserLauncher;
+        _webTvLauncher = webTvLauncher;
         _mediaSessionService = mediaSessionService;
         _options = options.Value;
         _displayVersion = FormatDisplayVersion(_appUpdateService.CurrentVersion);
@@ -781,6 +784,12 @@ public partial class MainWindow : Window
 
     private async Task LaunchShortcutAsync(ShortcutCardViewModel shortcut)
     {
+        if (shortcut.Shortcut.WebView)
+        {
+            await RunWebTvShortcutAsync(shortcut);
+            return;
+        }
+
         if (shortcut.Shortcut.Kiosk)
         {
             await RunKioskShortcutAsync(shortcut);
@@ -790,6 +799,18 @@ public partial class MainWindow : Window
         if (!_gameLauncher.LaunchShortcut(shortcut.Shortcut.Url))
             await ShowMessageAsync(shortcut, $"Couldn't open {shortcut.Title}", "The link couldn't be opened.");
     }
+
+    /// <summary>
+    /// Runs a web view shortcut (see <see cref="ShortcutMapping.WebView"/>) as a managed session: the
+    /// picker is blocked until the viewer leaves the web view window.
+    /// </summary>
+    private Task RunWebTvShortcutAsync(ShortcutCardViewModel shortcut) =>
+        RunSessionAsync(shortcut, LaunchSplash(shortcut, "Starting…"), async () =>
+        {
+            var failure = await _webTvLauncher.RunAsync(shortcut.Title, shortcut.Shortcut.Url);
+            ForegroundWindows.TakeForeground(this);
+            return failure is null ? null : new SessionFailure($"Couldn't open {shortcut.Title}", failure);
+        });
 
     /// <summary>
     /// Runs a kiosk shortcut (see <see cref="ShortcutMapping.Kiosk"/>) as a managed session, same

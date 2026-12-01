@@ -80,6 +80,7 @@ public partial class App : Application
                 services.AddSingleton<IPrimeAuthLauncher, PrimeAuthLauncher>();
                 services.AddSingleton<IPrimePlayerLauncher, PrimePlayerLauncher>();
                 services.AddSingleton<IKioskBrowserLauncher, KioskBrowserLauncher>();
+                services.AddSingleton<IWebTvLauncher, WebTvLauncher>();
                 services.AddSingleton<IMediaSessionService, MediaSessionService>();
                 services.AddSingleton<MainWindow>();
             })

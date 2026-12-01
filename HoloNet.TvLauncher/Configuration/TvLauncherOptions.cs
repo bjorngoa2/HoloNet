@@ -317,6 +317,13 @@ public class ShortcutMapping
     public bool Kiosk { get; set; }
 
     /// <summary>
+    /// When <c>true</c>, the URL opens fullscreen inside HoloNet in its own web view (WebView2, the
+    /// Edge engine) with controller navigation (see <c>Views.WebTvWindow</c>), and the picker waits
+    /// until the viewer leaves it. Used by Settings → Web TV preview.
+    /// </summary>
+    public bool WebView { get; set; }
+
+    /// <summary>
     /// Optional banner image URL (16:9 works best) for the tile. When not set, the tile shows
     /// <see cref="Icon"/> (or the title's initials) on <see cref="AccentColor"/>.
     /// </summary>

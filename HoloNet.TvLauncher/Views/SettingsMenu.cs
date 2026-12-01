@@ -44,7 +44,27 @@ public sealed class SettingsMenu(
     }
 
     private List<IPickerCard> CreateSettings() =>
-        [CreateScreensaverFolder(), new CheckForUpdatesActionCardViewModel(currentVersion)];
+        [CreateScreensaverFolder(), CreateWebTvFolder(), new CheckForUpdatesActionCardViewModel(currentVersion)];
+
+    /// <summary>An experiment rather than a setting, so it isn't counted in the Settings folder's subtitle.</summary>
+    private static FolderCardViewModel CreateWebTvFolder() => new(
+        "Web TV preview",
+        $"{WebTvServices.All.Count} services",
+        () => [.. WebTvServices.All.Select(CreateWebTvCard)],
+        art: new CardArt(
+            IconGlyph: TileIcons.Tv,
+            AccentColor: AccentColor,
+            Description: "Try streaming websites inside HoloNet with the built-in Edge engine, using the controller."));
+
+    private static ShortcutCardViewModel CreateWebTvCard(WebTvService service) => new(new ShortcutMapping
+    {
+        Title = service.Title,
+        Url = service.Url,
+        WebView = true,
+        Icon = service.Icon,
+        AccentColor = service.AccentColor,
+        Description = service.Description
+    });
 
     private SettingFolderCardViewModel CreateScreensaverFolder() => new(
         "Screensaver",
