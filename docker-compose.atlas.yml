@@ -1,0 +1,4 @@
+services:
+  nginx:
+    volumes:
+      - ./nginx/atlas-activity.conf:/etc/nginx/atlas-activity/atlas-activity.conf:ro
